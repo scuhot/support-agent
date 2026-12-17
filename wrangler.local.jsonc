@@ -1,0 +1,26 @@
+{
+	// Local/offline config for `wrangler dev` and the smoke test: same Worker without the Vectorize binding
+	// (Vectorize has no local simulator), so the in-D1 brute-force vector store is used. UI is built by the scripts.
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "support-agent",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-11-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"not_found_handling": "404-page",
+		"run_worker_first": ["/v1/*", "/config/*", "/slack/*", "/admin/api/*", "/health", "/__test/*"]
+	},
+	"d1_databases": [
+		{ "binding": "DB", "database_name": "support-agent", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+	],
+	"r2_buckets": [{ "binding": "DOCS", "bucket_name": "support-agent-docs" }],
+	"triggers": { "crons": ["* * * * *"] },
+	"vars": {
+		"APP_NAME": "Support Agent (local)",
+		"DEFAULT_TENANT": "",
+		"SUBREQUEST_BUDGET": "45",
+		"ENABLE_TEST_ROUTES": "true"
+	}
+}

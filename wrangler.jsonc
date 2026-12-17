@@ -1,0 +1,41 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "support-agent",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-11-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"keep_vars": true,
+	// Builds the widget (esbuild) and the admin panel (Vite) into ./public before `wrangler dev` / `wrangler deploy`.
+	"build": { "command": "npm run build:ui" },
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"not_found_handling": "404-page",
+		"run_worker_first": ["/v1/*", "/config/*", "/slack/*", "/admin/api/*", "/health", "/__test/*"]
+	},
+	// D1: `npx wrangler d1 create support-agent`, paste the database_id here.
+	"d1_databases": [
+		{ "binding": "DB", "database_name": "support-agent", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+	],
+	// R2: `npx wrangler r2 bucket create support-agent-docs` (original uploads + extracted text per version).
+	"r2_buckets": [{ "binding": "DOCS", "bucket_name": "support-agent-docs" }],
+	// Vectorize: `npx wrangler vectorize create support-agent --dimensions=<your embedding model's dimensions> --metric=cosine`
+	// Remove this block to use the in-D1 vector store (small KBs) or select Pinecone per tenant in the admin panel.
+	"vectorize": [{ "binding": "VECTORIZE", "index_name": "support-agent" }],
+	// Every minute: embed pending KB chunks in small batches (keeps each invocation inside free-plan limits); prune rate-limit windows.
+	"triggers": { "crons": ["* * * * *"] },
+	"vars": {
+		"APP_NAME": "Support Agent",
+		"DEFAULT_TENANT": "",
+		"ACCESS_TEAM_DOMAIN": "",
+		"ACCESS_AUD": "",
+		"SUBREQUEST_BUDGET": "45",
+		"ENABLE_TEST_ROUTES": "false"
+	},
+	// Secrets (`npx wrangler secret put NAME`, never in this file):
+	//   ENCRYPTION_KEY  required. AES-GCM master key for provider/Slack/Pinecone secrets stored in D1.
+	//   ADMIN_TOKEN     admin panel bearer token (optional when Cloudflare Access protects /admin).
+	//   SENTRY_DSN      optional error reporting.
+	//   <ANY_NAME>      provider keys referenced from model configs as "${ANY_NAME}".
+	"observability": { "enabled": true }
+}

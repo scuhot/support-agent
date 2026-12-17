@@ -1,0 +1,10 @@
+node_modules
+.wrangler
+.dev.vars
+dist
+*.log
+public/admin
+public/widget/*.js
+public/widget/*.js.map
+*.zip
+public/widget/size.json

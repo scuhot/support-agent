@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Acme Gadgets · Support Agent demo</title>
+<style>
+:root{--bg:#ffffff;--fg:#111827;--mut:#6b7280;--card:#f3f4f6}
+html.dark{--bg:#0b1120;--fg:#e5e7eb;--mut:#9ca3af;--card:#111827;color-scheme:dark}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--fg)}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 32px;border-bottom:1px solid rgba(127,127,127,.2)}
+header b{font-size:20px}main{max-width:900px;margin:0 auto;padding:40px 32px}
+.hero{padding:48px;border-radius:20px;background:linear-gradient(135deg,#3b82f622,#a855f722)}
+.hero h1{margin:0 0 8px;font-size:36px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.card{background:var(--card);border-radius:14px;padding:18px}.card p{color:var(--mut);margin:4px 0 0;font-size:14px}
+button.tg{border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;border-radius:8px;padding:6px 12px;cursor:pointer}
+@media (max-width:640px){.grid{grid-template-columns:1fr}.hero{padding:28px}.hero h1{font-size:28px}}
+</style>
+</head>
+<body>
+<header><b>⚡ Acme Gadgets</b><button class="tg" id="tg" type="button">Toggle dark mode</button></header>
+<main>
+<section class="hero"><h1>Smart gadgets for every home</h1><p>Free shipping over $50 · 30-day returns · 2-year warranty.</p></section>
+<div class="grid">
+<div class="card"><b>Acme Hub X2</b><p>Matter-ready smart home hub.</p></div>
+<div class="card"><b>Acme Cam Mini</b><p>2K indoor camera with night vision.</p></div>
+<div class="card"><b>Acme Plug</b><p>Energy-monitoring smart plug.</p></div>
+</div>
+</main>
+<script>
+// Demo host page: the widget is configured from query params (used by the admin live preview and screenshots).
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get('host') === 'dark') document.documentElement.classList.add('dark');
+  document.getElementById('tg').onclick = function () { document.documentElement.classList.toggle('dark'); };
+  var s = document.createElement('script');
+  s.src = '/widget/v1.js';
+  s.async = true;
+  var map = { key: 'apiKey', tenant: 'tenant', theme: 'theme', position: 'position', welcome: 'welcome', primary: 'primaryColor', logo: 'logo', title: 'title', lang: 'lang', consent: 'consent', preview: 'preview' };
+  Object.keys(map).forEach(function (k) { var v = q.get(k); if (k === 'preview' && v) v = 'true'; if (v) s.dataset[map[k]] = v; });
+  if (q.get('tenant')) s.dataset.configuration = '/config/' + encodeURIComponent(q.get('tenant'));
+  if (q.get('open') === '1') s.onload = function () { setTimeout(function () { window.SupportAgent && window.SupportAgent.open(); }, 50); };
+  document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>

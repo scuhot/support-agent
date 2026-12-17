@@ -1,0 +1,41 @@
+{
+  "name": "support-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Support Agent: embeddable, vendor-neutral AI customer-support bot on one Cloudflare Worker (web widget, email, Slack, API) with RAG over D1/R2 + Vectorize or Pinecone",
+  "license": "MIT",
+  "dependencies": {
+    "postal-mime": "^4.2.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.173.1"
+  },
+  "scripts": {
+    "dev": "npm run build:ui && wrangler dev -c wrangler.local.jsonc",
+    "deploy": "wrangler deploy",
+    "build:widget": "node scripts/build-widget.mjs",
+    "build:admin": "vite build --config admin/vite.config.ts",
+    "build:ui": "npm run build:widget && npm run build:admin",
+    "build": "npm run build:ui && wrangler deploy --dry-run --outdir dist",
+    "db:migrate": "wrangler d1 migrations apply support-agent --remote",
+    "db:migrate:local": "wrangler d1 migrations apply support-agent --local -c wrangler.local.jsonc",
+    "check": "tsc -p tsconfig.json && tsc -p widget/tsconfig.json && tsc -p admin/tsconfig.json",
+    "test": "vitest run",
+    "smoke": "node tests/smoke.mjs",
+    "dev:fresh": "sh tests/dev-restart.sh",
+    "screenshots": "node tests/screenshot.mjs"
+  }
+}

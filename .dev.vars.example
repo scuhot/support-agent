@@ -1,0 +1,4 @@
+ENCRYPTION_KEY=local-dev-encryption-key-change-me
+ADMIN_TOKEN=local-admin-token
+# Provider keys referenced as ${MOCK_LLM_KEY} in model configs
+MOCK_LLM_KEY=mock-key-123

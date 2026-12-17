@@ -1,0 +1,12 @@
+/widget/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+  X-Content-Type-Options: nosniff
+
+/admin/*
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: same-origin
+  X-Content-Type-Options: nosniff
+
+/admin/assets/*
+  Cache-Control: public, max-age=31536000, immutable
